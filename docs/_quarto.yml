@@ -27,10 +27,10 @@ website:
   repo-url: https://github.com/mcanouil/quarto-highlight-text
   open-graph:
     image: assets/social/og-image.png
-    image-alt: "The quarto-highlight-text social card: the extension name and the \"filter\" badge over the line \"Highlight text with custom colours across all formats\", beside a dark code window showing document.qmd."
+    image-alt: "Social card for quarto-highlight-text: the name over the line 'Colour text, backgrounds and borders in HTML, LaTeX, Typst, Word and more.', with the type filter under a thin line."
   twitter-card:
     image: assets/social/og-image.png
-    image-alt: "The quarto-highlight-text social card: the extension name and the \"filter\" badge over the line \"Highlight text with custom colours across all formats\", beside a dark code window showing document.qmd."
+    image-alt: "Social card for quarto-highlight-text: the name over the line 'Colour text, backgrounds and borders in HTML, LaTeX, Typst, Word and more.', with the type filter under a thin line."
   # The Quarto project root is docs/, not the repository root, so the edit and
   # issue links have to be told where the pages actually live.
   repo-subdir: docs
