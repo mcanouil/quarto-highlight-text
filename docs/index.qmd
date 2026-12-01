@@ -6,26 +6,45 @@ authors:
   - name: "Mickaël CANOUIL, _Ph.D._"
     orcid: "0000-0002-3396-4549"
     url: "https://mickael.canouil.fr"
+page-layout: full
+title-block-style: none
+toc: false
+anchor-sections: false
 ---
 
-Colouring a word in a Quarto document usually means writing raw HTML, which then disappears from the PDF, the Word file, and the slides.
-Every format has its own mechanism, and none of them is markdown.
+::: {.atelier-landing}
 
-`highlight-text` gives all of them one syntax.
-A span or a div carries the colours as attributes, and the filter writes whatever the current format needs: a styled span in HTML, `\colorbox` in LaTeX, `text(fill: ...)` in Typst, run properties in Word and PowerPoint.
+::: {.atelier-hero .centred}
 
-## Installation
+::: {.atelier-hero-text}
 
-```bash
+[Quarto filter]{.atelier-eyebrow}
+
+# Highlight Text
+
+[Colour text, backgrounds, and borders, in every format.]{.atelier-lead}
+
+::: {.atelier-actions}
+
+[Get started](#quick-start){.btn .btn-primary .btn-lg}
+[See the examples](examples.qmd){.btn .btn-outline-primary .btn-lg}
+
+:::
+
+::: {.panel-tabset}
+
+## Terminal
+
+```{.bash filename="Terminal"}
 quarto add {{< var extension.reference >}}
 ```
 
 This will install the extension under the `_extensions` subdirectory.
 If you are using version control, you will want to check in this directory.
 
-The extension requires Quarto 1.10.19 or later.
+## Quarto Wizard
 
-Or install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wizard):
+Install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wizard):
 
 ::: {.btn-group role="group" aria-label="Quarto Wizard installer options"}
 
@@ -34,6 +53,22 @@ Or install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto
 [VSCodium](vscodium://mcanouil.quarto-wizard/install?repo={{< var extension.wizard-reference >}}){.btn .btn-outline-primary title="Install {{< var extension.reference >}} in VSCodium using the Quarto Wizard extension."}
 
 :::
+
+:::
+
+:::
+
+:::
+
+:::
+
+Colouring a word in a Quarto document usually means writing raw HTML, which then disappears from the PDF, the Word file, and the slides.
+Every format has its own mechanism, and none of them is markdown.
+
+`highlight-text` gives all of them one syntax.
+A span or a div carries the colours as attributes, and the filter writes whatever the current format needs: a styled span in HTML, `\colorbox` in LaTeX, `text(fill: ...)` in Typst, run properties in Word and PowerPoint.
+
+The extension requires Quarto 1.10.19 or later.
 
 ## Quick start
 
