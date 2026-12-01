@@ -1,0 +1,13 @@
+color:
+  palette:
+    # The examples page names these colours in `{fg=...}` and `{bg=...}`.
+    paper: "#F6F1E6"
+    mint: "#A9DCC9"
+    coral-deep: "#A04238"
+    sage: "#C3D3A8"
+    sage-deep: "#566B2E"
+
+defaults:
+  bootstrap:
+    defaults:
+      atelier-preset: terminal

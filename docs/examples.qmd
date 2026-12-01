@@ -137,7 +137,7 @@ color:
 [Primary highlight]{bg="primary"}
 ```
 
-This site's brand names its palette after the pastels it is drawn with, so the same syntax reaches those:
+This site's brand names its own palette, so the same syntax reaches those:
 
 | Source | Renders as |
 | --- | --- |
