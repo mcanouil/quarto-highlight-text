@@ -1,0 +1,5 @@
+project:
+  type: default
+  render:
+    - _enabled-fixture.qmd
+    - _disabled-fixture.qmd
