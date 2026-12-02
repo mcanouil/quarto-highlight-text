@@ -9,5 +9,5 @@ authors:
 repository-code: "https://github.com/mcanouil/quarto-highlight-text"
 url: "http://m.canouil.dev/quarto-highlight-text/"
 license: "MIT"
-date-released: "2026-12-01"
-version: 3.0.2
+date-released: "2026-12-02"
+version: 3.1.0
