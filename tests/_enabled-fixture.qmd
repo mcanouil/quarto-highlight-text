@@ -1,0 +1,12 @@
+---
+title: "enabled fixture"
+format: html
+filters:
+  - highlight-text
+---
+
+Inline [marker]{colour="red" bg-colour="yellow"} text.
+
+::: {colour="blue" bg-colour="#eeeeee"}
+Block marker.
+:::
