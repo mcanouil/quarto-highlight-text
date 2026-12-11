@@ -1,0 +1,80 @@
+---
+title: "Highlight Text"
+subtitle: "One syntax for every format"
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    respect-user-color-scheme: true
+    toc: false
+    output-file: sample.html
+  typst:
+    output-file: sample-typst.pdf
+  pdf:
+    output-file: sample-latex.pdf
+---
+
+## Text and background
+
+A span colours a run of text: [red text]{fg="#b22222"}, [text on yellow]{bg="#ffffcc"}, and [white on red]{fg="#ffffff" bg="#b22222"}.
+
+Colour names work as well: [firebrick]{fg="firebrick"} and [on a pale blue]{bg="#cce5ff"}.
+
+Colours sit inside a sentence, so a [warning]{fg="#ffffff" bg="#b22222"} or a [note]{fg="#0b3d91" bg="#cce5ff"} stays with the words around it.
+
+## Borders
+
+A border needs a colour, and the style defaults to solid.
+
+[Solid]{bc="#0000ff"}, [dashed]{bc="#b22222" bs="dashed"}, [dotted]{bc="#00aa00" bs="dotted"}, and [double]{bc="#b22222" bs="double"}.
+
+A border and a background together: [highlighted and boxed]{bg="#ffffcc" bc="#b22222"}.
+
+## Blocks
+
+A div colours everything inside it.
+
+::: {fg="#ffffff" bg="#b22222"}
+A block with white text on a red background.
+
+It can hold several paragraphs.
+:::
+
+::: {bc="#0000ff" bg="#f0f0f0" bs="dashed"}
+A block with a blue dashed border.
+:::
+
+::: {.content-visible when-format="html"}
+
+## Opacity and gradients
+
+[Half]{bg="#b22222" opacity="0.5"} and [a quarter]{bg="#b22222" opacity="25%"} of a red background.
+
+::: {gradient="#b22222, #abc123"}
+A gradient from a list of colour stops.
+:::
+
+::: {gradient="linear-gradient(135deg, #0000ff, #ffffff)"}
+A full CSS gradient value.
+:::
+
+:::
+
+::: {.content-visible when-format="typst"}
+
+{{< pagebreak >}}
+
+## Opacity and gradients
+
+[Half]{bg="#b22222" opacity="0.5"} and [a quarter]{bg="#b22222" opacity="25%"} of a red background.
+
+::: {gradient="#b22222, #abc123"}
+A gradient from a list of colour stops.
+:::
+
+::: {gradient="linear-gradient(135deg, #0000ff, #ffffff)"}
+A full CSS gradient value.
+:::
+
+:::

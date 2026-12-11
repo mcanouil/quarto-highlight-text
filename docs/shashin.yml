@@ -1,0 +1,87 @@
+version: 1
+root: ..
+build: _samples
+output: assets/gallery
+base-path: "/quarto-highlight-text"
+inputs:
+  - _samples
+  - ../_extensions/highlight-text
+  - _scripts/capture.sh
+  - _scripts/render-samples.sh
+  - _scripts/sync-extension.sh
+shots:
+  - name: sample-html-light
+    source: _output/sample.html
+    kind: html
+    viewport: {width: 1280, height: 800}
+  - name: sample-html-dark
+    source: _output/sample.html
+    kind: html
+    scheme: dark
+    viewport: {width: 1280, height: 800}
+  - name: sample-html-gradients
+    source: _output/sample.html
+    kind: html
+    viewport: {width: 1280, height: 800}
+    steps:
+      - scroll: 5000
+  - name: slides-revealjs-1
+    source: _output/slides.html
+    kind: revealjs
+    target: "#/text-and-background"
+    viewport: {width: 1280, height: 720}
+  - name: slides-revealjs-2
+    source: _output/slides.html
+    kind: revealjs
+    target: "#/in-a-list"
+    viewport: {width: 1280, height: 720}
+  - name: slides-revealjs-3
+    source: _output/slides.html
+    kind: revealjs
+    target: "#/blocks"
+    viewport: {width: 1280, height: 720}
+  - name: slides-revealjs-4
+    source: _output/slides.html
+    kind: revealjs
+    target: "#/borders"
+    viewport: {width: 1280, height: 720}
+  - name: sample-pdf-1
+    source: _output/sample-latex.pdf
+    kind: pdf
+    target: "1"
+  - name: slides-beamer-1
+    source: _output/slides-beamer.pdf
+    kind: pdf
+    target: "2"
+  - name: slides-beamer-2
+    source: _output/slides-beamer.pdf
+    kind: pdf
+    target: "3"
+  - name: slides-beamer-3
+    source: _output/slides-beamer.pdf
+    kind: pdf
+    target: "4"
+  - name: slides-beamer-4
+    source: _output/slides-beamer.pdf
+    kind: pdf
+    target: "5"
+  - name: sample-typst-1
+    source: _output/sample-typst.pdf
+    kind: pdf
+    target: "1"
+  - name: sample-typst-2
+    source: _output/sample-typst.pdf
+    kind: pdf
+    target: "2"
+  - name: slides-pptx-1
+    source: _output/slides.pptx
+    kind: pptx
+    target: "2"
+  - name: slides-pptx-2
+    source: _output/slides.pptx
+    kind: pptx
+    target: "3"
+  - name: slides-pptx-3
+    source: _output/slides.pptx
+    kind: pptx
+    target: "4"
