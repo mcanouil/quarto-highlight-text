@@ -37,6 +37,12 @@ if command -v q2 >/dev/null 2>&1; then
 			fail=1
 		fi
 	done
+	rsync -a --delete ../_extensions/ q2-project-brand/_extensions/
+	found="$(cd q2-project-brand && q2 render --to html </dev/null 2>&1 | grep -c 'exposes no brand' || true)"
+	if [ "${found}" != "1" ]; then
+		echo "FAIL: q2-project-brand under q2 logged the brand warning ${found} time(s), expected 1." >&2
+		fail=1
+	fi
 	if [ "${fail}" -eq 0 ]; then
 		echo "OK: the brand warning under q2 is logged once for a branded document only."
 	fi
