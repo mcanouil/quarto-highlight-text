@@ -5,3 +5,12 @@
 /_disabled-fixture.html
 /_enabled-fixture_files/
 /_disabled-fixture_files/
+/q2-no-brand.html
+/q2-inline-brand.html
+/q2-no-brand_files/
+/q2-inline-brand_files/
+/q2-project-brand/_site/
+/q2-project-brand/*.html
+/q2-project-brand/*_files/
+/q2-project-brand/_extensions/
+/q2-project-brand/.quarto/

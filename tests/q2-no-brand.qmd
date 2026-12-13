@@ -1,0 +1,8 @@
+---
+title: "q2 no brand"
+format: html
+filters:
+  - highlight-text
+---
+
+[red text]{colour="red"}, [yellow background]{bg-colour="yellow"}, [hex text]{colour="#336699"}, [function text]{colour="rgb(10, 20, 30)"}, and [bordered]{border-colour="green" border-style="dashed"}.

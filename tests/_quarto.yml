@@ -3,3 +3,5 @@ project:
   render:
     - _enabled-fixture.qmd
     - _disabled-fixture.qmd
+    - q2-no-brand.qmd
+    - q2-inline-brand.qmd
