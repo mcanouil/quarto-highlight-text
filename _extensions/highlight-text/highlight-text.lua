@@ -534,7 +534,7 @@ local function highlight_latex(span, colour, bg_colour, border_colour, border_st
   local pdf_engine, reason = engine.pdf_engine()
   if reason ~= nil then
     warn_latex_unavailable(reason)
-    return span.content
+    return span
   end
   local is_lualatex = pdf_engine == 'lualatex'
 
@@ -609,7 +609,7 @@ local function highlight_latex_block(div, colour, bg_colour, border_colour, bord
   local pdf_engine, reason = engine.pdf_engine()
   if reason ~= nil then
     warn_latex_unavailable(reason)
-    return div.content
+    return div
   end
   local is_lualatex = pdf_engine == 'lualatex'
 

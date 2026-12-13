@@ -30,7 +30,16 @@ if command -v q2 >/dev/null 2>&1; then
 	for fixture_expected in 'q2-no-brand.qmd:0' 'q2-inline-brand.qmd:1'; do
 		fixture="${fixture_expected%%:*}"
 		expected="${fixture_expected##*:}"
-		log="$(q2 render "${fixture}" --to html </dev/null 2>&1)"
+		if ! log="$(q2 render "${fixture}" --to html </dev/null 2>&1)"; then
+			echo "FAIL: ${fixture} failed to render under q2." >&2
+			printf '%s\n' "${log}" >&2
+			fail=1
+			continue
+		fi
+		if ! grep -q -- 'color: red' "${fixture%.qmd}.html"; then
+			echo "FAIL: ${fixture} under q2 has no 'color: red'." >&2
+			fail=1
+		fi
 		found="$(printf '%s\n' "${log}" | grep -c 'exposes no brand' || true)"
 		if [ "${found}" != "${expected}" ]; then
 			echo "FAIL: ${fixture} under q2 logged the brand warning ${found} time(s), expected ${expected}." >&2
@@ -38,7 +47,12 @@ if command -v q2 >/dev/null 2>&1; then
 		fi
 	done
 	rsync -a --delete ../_extensions/ q2-project-brand/_extensions/
-	found="$(cd q2-project-brand && q2 render --to html </dev/null 2>&1 | grep -c 'exposes no brand' || true)"
+	if ! log="$(cd q2-project-brand && q2 render --to html </dev/null 2>&1)"; then
+		echo "FAIL: q2-project-brand failed to render under q2." >&2
+		printf '%s\n' "${log}" >&2
+		fail=1
+	fi
+	found="$(printf '%s\n' "${log}" | grep -c 'exposes no brand' || true)"
 	if [ "${found}" != "1" ]; then
 		echo "FAIL: q2-project-brand under q2 logged the brand warning ${found} time(s), expected 1." >&2
 		fail=1

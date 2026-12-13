@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix: Render under Quarto 2, using colours as given there, with a warning when the document has a brand.
+  LaTeX output is left unstyled there, with a warning.
 
 ## 3.1.0 (2026-12-02)
 
