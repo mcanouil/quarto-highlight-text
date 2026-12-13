@@ -63,9 +63,9 @@ Install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wi
 
 :::
 
-## See it in each format
+## One source, six formats
 
-One source colours the same words in six formats.
+The same sample colours the same words in every tab.
 Each tab shows what the filter writes for that format.
 
 ::: {.panel-tabset}
