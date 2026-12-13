@@ -10,6 +10,7 @@ page-layout: full
 title-block-style: none
 toc: false
 anchor-sections: false
+lightbox: auto
 ---
 
 ::: {.atelier-landing}
@@ -61,6 +62,78 @@ Install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wi
 :::
 
 :::
+
+## One source, six formats
+
+The same sample colours the same words in every tab.
+Each tab shows what the filter writes for that format.
+
+::: {.panel-tabset}
+
+## HTML
+
+::: {layout-ncol=3}
+
+![Light theme.](assets/gallery/sample-html-light.png){group="html" fig-alt="The HTML page in the light theme, with red text, text on yellow, white on red, solid, dashed, dotted and double borders, a red block and a grey block with a dashed blue border." width="1280" height="880" loading="lazy"}
+
+![Dark theme.](assets/gallery/sample-html-dark.png){group="html" fig-alt="The same HTML page in the dark theme, with the same red, yellow and pale blue highlights, borders and blocks on a dark grey page." width="1280" height="880" loading="lazy"}
+
+![Opacity and gradients.](assets/gallery/sample-html-gradients.png){group="html" fig-alt="The HTML section on opacity and gradients, with half and quarter transparent red backgrounds, a red to olive gradient block and a blue to white gradient block." width="799" height="223" loading="lazy"}
+
+:::
+
+## RevealJS
+
+::: {layout-ncol=2}
+
+![Spans.](assets/gallery/slides-revealjs-1.png){group="revealjs" fig-alt="A RevealJS slide with red text, text on yellow and white on red." width="1280" height="720" loading="lazy"}
+
+![In a list.](assets/gallery/slides-revealjs-2.png){group="revealjs" fig-alt="A RevealJS slide with a list whose items carry a red, a blue and a green highlight." width="1280" height="720" loading="lazy"}
+
+![Blocks.](assets/gallery/slides-revealjs-3.png){group="revealjs" fig-alt="A RevealJS slide with a red block and a pale blue block." width="1280" height="720" loading="lazy"}
+
+![Borders.](assets/gallery/slides-revealjs-4.png){group="revealjs" fig-alt="A RevealJS slide with solid, dashed and dotted borders and a dashed block." width="1280" height="720" loading="lazy"}
+
+:::
+
+## LaTeX
+
+![Spans, borders and blocks.](assets/gallery/sample-pdf-1.png){group="pdf" fig-alt="The LaTeX PDF, with coloured spans, four border styles and a red block and a dashed blue block." width="935" height="1210" loading="lazy"}
+
+## Beamer
+
+::: {layout-ncol=2}
+
+![Spans.](assets/gallery/slides-beamer-1.png){group="beamer" fig-alt="A Beamer slide with red text, text on yellow and white on red." width="555" height="416" loading="lazy"}
+
+![In a list.](assets/gallery/slides-beamer-2.png){group="beamer" fig-alt="A Beamer slide with a list whose items carry a red, a blue and a green highlight." width="555" height="416" loading="lazy"}
+
+![Blocks.](assets/gallery/slides-beamer-3.png){group="beamer" fig-alt="A Beamer slide with a red block and a pale blue block." width="555" height="416" loading="lazy"}
+
+![Borders.](assets/gallery/slides-beamer-4.png){group="beamer" fig-alt="A Beamer slide with solid, dashed and dotted borders and a dashed block." width="555" height="416" loading="lazy"}
+
+:::
+
+## Typst
+
+![Spans, borders, blocks, opacity and gradients.](assets/gallery/sample-typst-1.png){group="typst" fig-alt="The Typst PDF page, with red text, text on yellow, white on red, solid, dashed, dotted and double borders, a red block, a dashed blue block, half and quarter transparent red backgrounds, and two gradient blocks." width="935" height="1210" loading="lazy"}
+
+## PowerPoint
+
+::: {layout-ncol=3}
+
+![Spans.](assets/gallery/slides-pptx-1.png){group="pptx" fig-alt="A PowerPoint slide with red text, text on yellow and white on red." width="1100" height="619" loading="lazy"}
+
+![In a list.](assets/gallery/slides-pptx-2.png){group="pptx" fig-alt="A PowerPoint slide with a list whose items carry a red, a blue and a green highlight." width="1100" height="619" loading="lazy"}
+
+![Blocks.](assets/gallery/slides-pptx-3.png){group="pptx" fig-alt="A PowerPoint slide with a red block and a pale blue block." width="1100" height="619" loading="lazy"}
+
+:::
+
+:::
+
+PowerPoint has no border support, so its tab leaves the borders out.
+Opacity and gradients reach HTML and Typst only.
 
 Colouring a word in a Quarto document usually means writing raw HTML, which then disappears from the PDF, the Word file, and the slides.
 Every format has its own mechanism, and none of them is markdown.

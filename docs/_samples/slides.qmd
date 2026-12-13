@@ -1,0 +1,43 @@
+---
+title: "Highlight Text"
+subtitle: "One syntax for every format"
+format:
+  revealjs:
+    output-file: slides.html
+  beamer:
+    output-file: slides-beamer.pdf
+  pptx:
+    output-file: slides.pptx
+---
+
+## Text and background
+
+A span colours a run of text: [red text]{fg="#b22222"}, [text on yellow]{bg="#ffffcc"}, and [white on red]{fg="#ffffff" bg="#b22222"}.
+
+## In a list
+
+- A [warning]{fg="#ffffff" bg="#b22222"} stands out.
+- A [note]{fg="#0b3d91" bg="#cce5ff"} stays quiet.
+- [Green text]{fg="#00aa00"} marks a pass.
+
+## Blocks
+
+::: {fg="#ffffff" bg="#b22222"}
+A block with white text on a red background.
+:::
+
+::: {fg="#0b3d91" bg="#cce5ff"}
+A block with blue text on a pale blue background.
+:::
+
+::: {.content-hidden when-format="pptx"}
+
+## Borders
+
+[Solid]{bc="#0000ff"}, [dashed]{bc="#b22222" bs="dashed"}, and [dotted]{bc="#00aa00" bs="dotted"}.
+
+::: {bc="#0000ff" bg="#f0f0f0" bs="dashed"}
+A block with a blue dashed border.
+:::
+
+:::
