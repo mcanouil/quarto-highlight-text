@@ -51,7 +51,7 @@ local deprecation_warning_shown = false
 
 --- The brand API of this Quarto, or nil when it exposes none (Quarto 2).
 --- @type table|nil
-local brand_api = engine.brand()
+local brand_api, brand_reason = engine.brand()
 
 --- Flag to track if the missing brand warning has been shown
 --- @type boolean
@@ -110,8 +110,7 @@ end
 --- @param meta table The document metadata
 local function warn_brand_unavailable(meta)
   if brand_warning_shown or brand_api ~= nil or not engine.document_has_brand(meta) then return end
-  local _, reason = engine.brand()
-  log.log_warning(EXTENSION_NAME, 'Brand colour names are not resolved and other colours are used as given: ' .. reason .. '.')
+  log.log_warning(EXTENSION_NAME, 'Brand colour names are not resolved and other colours are used as given: ' .. brand_reason .. '.')
   brand_warning_shown = true
 end
 
