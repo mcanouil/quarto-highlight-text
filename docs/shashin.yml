@@ -13,18 +13,17 @@ shots:
   - name: sample-html-light
     source: _output/sample.html
     kind: html
-    viewport: {width: 1280, height: 800}
+    viewport: {width: 1280, height: 880}
   - name: sample-html-dark
     source: _output/sample.html
     kind: html
     scheme: dark
-    viewport: {width: 1280, height: 800}
+    viewport: {width: 1280, height: 880}
   - name: sample-html-gradients
     source: _output/sample.html
     kind: html
+    target: "#opacity-and-gradients"
     viewport: {width: 1280, height: 800}
-    steps:
-      - scroll: 5000
   - name: slides-revealjs-1
     source: _output/slides.html
     kind: revealjs
@@ -69,10 +68,6 @@ shots:
     source: _output/sample-typst.pdf
     kind: pdf
     target: "1"
-  - name: sample-typst-2
-    source: _output/sample-typst.pdf
-    kind: pdf
-    target: "2"
   - name: slides-pptx-1
     source: _output/slides.pptx
     kind: pptx

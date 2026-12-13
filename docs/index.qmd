@@ -74,11 +74,11 @@ Each tab shows what the filter writes for that format.
 
 ::: {layout-ncol=3}
 
-![Light theme.](assets/gallery/sample-html-light.png){group="html" fig-alt="The HTML page in the light theme, with red, yellow and boxed spans." width="1280" height="800" loading="lazy"}
+![Light theme.](assets/gallery/sample-html-light.png){group="html" fig-alt="The HTML page in the light theme, with red text, text on yellow, white on red, solid, dashed, dotted and double borders, a red block and a grey block with a dashed blue border." width="1280" height="880" loading="lazy"}
 
-![Dark theme.](assets/gallery/sample-html-dark.png){group="html" fig-alt="The same HTML page in the dark theme, with the same colours on a dark page." width="1280" height="800" loading="lazy"}
+![Dark theme.](assets/gallery/sample-html-dark.png){group="html" fig-alt="The same HTML page in the dark theme, with the same red, yellow and pale blue highlights, borders and blocks on a dark grey page." width="1280" height="880" loading="lazy"}
 
-![Opacity and gradients.](assets/gallery/sample-html-gradients.png){group="html" fig-alt="The HTML section on opacity and gradients, with half-transparent backgrounds and two gradient blocks." width="1280" height="800" loading="lazy"}
+![Opacity and gradients.](assets/gallery/sample-html-gradients.png){group="html" fig-alt="The HTML section on opacity and gradients, with half and quarter transparent red backgrounds, a red to olive gradient block and a blue to white gradient block." width="799" height="223" loading="lazy"}
 
 :::
 
@@ -116,13 +116,7 @@ Each tab shows what the filter writes for that format.
 
 ## Typst
 
-::: {layout-ncol=2}
-
-![Spans, borders and blocks.](assets/gallery/sample-typst-1.png){group="typst" fig-alt="Page 1 of the Typst PDF, with coloured spans, four border styles and a red block and a dashed blue block." width="935" height="1210" loading="lazy"}
-
-![Opacity and gradients.](assets/gallery/sample-typst-2.png){group="typst" fig-alt="Page 2 of the Typst PDF, with half-transparent backgrounds and two gradient blocks." width="935" height="1210" loading="lazy"}
-
-:::
+![Spans, borders, blocks, opacity and gradients.](assets/gallery/sample-typst-1.png){group="typst" fig-alt="The Typst PDF page, with red text, text on yellow, white on red, solid, dashed, dotted and double borders, a red block, a dashed blue block, half and quarter transparent red backgrounds, and two gradient blocks." width="935" height="1210" loading="lazy"}
 
 ## PowerPoint
 
