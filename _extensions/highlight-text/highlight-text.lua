@@ -61,6 +61,10 @@ local brand_warning_shown = false
 --- @type boolean
 local latex_warning_shown = false
 
+--- Whether the document sets a dark theme next to its light one
+--- @type boolean
+local has_dark_theme = false
+
 --- Flag to track if the PowerPoint border-discard warning has been shown
 --- @type boolean
 local pptx_border_warning_shown = false
@@ -1039,6 +1043,7 @@ end
 --- @param meta table The document metadata
 local function load_styles(meta)
   checker:options(meta)
+  has_dark_theme = pandoc.utils.type(meta['theme']) == 'table' and meta['theme']['dark'] ~= nil
   warn_brand_unavailable(meta)
   local extension_meta = meta['extensions'] and meta['extensions'][EXTENSION_NAME]
   local definitions = extension_meta and extension_meta['styles']
@@ -1137,6 +1142,12 @@ local function process_highlight_settings(colour, bg_colour, border_colour, bord
 
   if highlight_settings.light == nil then
     highlight_settings.light = highlight_settings.dark
+  end
+
+  -- Quarto hides the light copy in dark mode. Without dark colours from the
+  -- brand, the light colours are reused so the highlight stays visible.
+  if has_dark_theme and highlight_settings.dark == nil then
+    highlight_settings.dark = highlight_settings.light
   end
 
   return highlight_settings
