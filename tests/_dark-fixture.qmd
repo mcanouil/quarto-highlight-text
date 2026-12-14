@@ -1,0 +1,16 @@
+---
+title: "dark fixture"
+format:
+  html:
+    theme:
+      light: flatly
+      dark: darkly
+filters:
+  - highlight-text
+---
+
+Inline [marker]{colour="red" bg-colour="yellow"} text.
+
+::: {colour="blue" bg-colour="#eeeeee"}
+Block marker.
+:::
