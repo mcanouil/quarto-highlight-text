@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 3.1.1 (2026-12-20)
+
 - fix: Keep highlights visible in dark mode when the brand has no dark colours. (#113)
 
 - fix: Render under Quarto 2, using colours as given there, with a warning when the document has a brand.
