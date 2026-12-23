@@ -74,6 +74,10 @@ local pptx_border_warning_shown = false
 --- @type table<string, table<string, string>>
 local styles = {}
 
+--- The document metadata, which names the PDF engine that the document sets.
+--- @type table|nil
+local document_meta
+
 --- Check whether a string looks like a CSS custom property reference (e.g. "var(--brand-primary)").
 --- @param value string|nil The value to inspect
 --- @return boolean True when the value starts with "var(" after trimming whitespace
@@ -534,7 +538,7 @@ end
 --- @param par boolean Whether to wrap in a paragraph box
 --- @return table The span content with LaTeX markup
 local function highlight_latex(span, colour, bg_colour, border_colour, border_style, par)
-  local pdf_engine, reason = engine.pdf_engine()
+  local pdf_engine, reason = engine.pdf_engine(document_meta)
   if reason ~= nil then
     warn_latex_unavailable(reason)
     return span
@@ -609,7 +613,7 @@ end
 --- @param border_style string|nil The border style to apply
 --- @return table A modified div with LaTeX environment wrapping
 local function highlight_latex_block(div, colour, bg_colour, border_colour, border_style)
-  local pdf_engine, reason = engine.pdf_engine()
+  local pdf_engine, reason = engine.pdf_engine(document_meta)
   if reason ~= nil then
     warn_latex_unavailable(reason)
     return div
@@ -1042,6 +1046,7 @@ end
 --- with no attribute is not registered, so its class stays on the element.
 --- @param meta table The document metadata
 local function load_styles(meta)
+  document_meta = meta
   checker:options(meta)
   has_dark_theme = pandoc.utils.type(meta['theme']) == 'table' and meta['theme']['dark'] ~= nil
   warn_brand_unavailable(meta)

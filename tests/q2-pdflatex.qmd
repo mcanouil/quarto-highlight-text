@@ -1,0 +1,10 @@
+---
+title: "q2 pdfLaTeX"
+format:
+  latex:
+    pdf-engine: pdflatex
+filters:
+  - highlight-text
+---
+
+[yellow background]{bg-colour="yellow"}

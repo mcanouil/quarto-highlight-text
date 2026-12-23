@@ -14,3 +14,5 @@
 /q2-project-brand/*_files/
 /q2-project-brand/_extensions/
 /q2-project-brand/.quarto/
+/q2-no-brand.tex
+/q2-pdflatex.tex
