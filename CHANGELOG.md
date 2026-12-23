@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 3.1.2 (2026-12-23)
+
 - fix: Highlight text in LaTeX and PDF with Quarto 2, with the commands of the PDF engine that builds the document. (#115)
 - fix: Stop warning about brand colours under Quarto 2 for a `_brand.yml` that no `brand` key names, because Quarto 2 ignores that file. (#115)
 - build: Update the vendored Lua modules to 2.22.0. (#115)
