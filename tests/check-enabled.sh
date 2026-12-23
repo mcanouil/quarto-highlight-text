@@ -46,6 +46,7 @@ if command -v q2 >/dev/null 2>&1; then
 			fail=1
 		fi
 	done
+	# q2 ignores a `_brand.yml` that no `brand` key names, so it logs no brand warning.
 	rsync -a --delete ../_extensions/ q2-project-brand/_extensions/
 	if ! log="$(cd q2-project-brand && q2 render --to html </dev/null 2>&1)"; then
 		echo "FAIL: q2-project-brand failed to render under q2." >&2
@@ -53,14 +54,37 @@ if command -v q2 >/dev/null 2>&1; then
 		fail=1
 	fi
 	found="$(printf '%s\n' "${log}" | grep -c 'exposes no brand' || true)"
-	if [ "${found}" != "1" ]; then
-		echo "FAIL: q2-project-brand under q2 logged the brand warning ${found} time(s), expected 1." >&2
+	if [ "${found}" != "0" ]; then
+		echo "FAIL: q2-project-brand under q2 logged the brand warning ${found} time(s), expected 0." >&2
 		fail=1
 	fi
 	if [ "${fail}" -eq 0 ]; then
-		echo "OK: the brand warning under q2 is logged once for a branded document only."
+		echo "OK: the brand warning under q2 is logged once for a document with a brand key only."
+	fi
+
+	# q2 builds a PDF with LuaLaTeX unless the document sets another engine.
+	for fixture_expected in 'q2-no-brand:highLight' 'q2-pdflatex:colorbox'; do
+		fixture="${fixture_expected%%:*}"
+		expected="${fixture_expected##*:}"
+		if ! log="$(q2 render "${fixture}.qmd" --to latex </dev/null 2>&1)"; then
+			echo "FAIL: ${fixture}.qmd failed to render to LaTeX under q2." >&2
+			printf '%s\n' "${log}" >&2
+			fail=1
+			continue
+		fi
+		if ! grep -q -- "\\${expected}" "${fixture}.tex"; then
+			echo "FAIL: ${fixture}.tex under q2 has no '\\${expected}'." >&2
+			fail=1
+		fi
+	done
+	if ! grep -qF -- '\usepackage{luacolor, lua-ul}' q2-no-brand.tex; then
+		echo "FAIL: q2-no-brand.tex under q2 does not load lua-ul." >&2
+		fail=1
+	fi
+	if [ "${fail}" -eq 0 ]; then
+		echo "OK: LaTeX under q2 uses the commands of the PDF engine."
 	fi
 else
-	echo "SKIP: q2 is not on PATH, so the Quarto 2 brand check did not run."
+	echo "SKIP: q2 is not on PATH, so the Quarto 2 checks did not run."
 fi
 exit "${fail}"
