@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: Stop the render from failing on coloured text with Quarto 2.0.56, and apply the brand colour names of the `brand` key there. (#117)
+
 ## 3.1.2 (2026-12-23)
 
 - fix: Highlight text in LaTeX and PDF with Quarto 2, with the commands of the PDF engine that builds the document. (#115)

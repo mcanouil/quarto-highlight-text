@@ -25,9 +25,18 @@ if [ "${fail}" -eq 0 ]; then
 	echo "OK: the enabled switch works."
 fi
 
-# Under Quarto 2 the brand warning appears once, and only for a document with a brand.
+# Under Quarto 2 without a brand API, the brand warning appears once, and only for a document with a brand.
 if command -v q2 >/dev/null 2>&1; then
-	for fixture_expected in 'q2-no-brand.qmd:0' 'q2-inline-brand.qmd:1'; do
+	# Quarto 2 has the brand and PDF engine APIs from 2.0.56.
+	q2_version="$(q2 --version | awk '{print $NF}')"
+	q2_has_api=false
+	inline_brand_warnings=1
+	if [ "$(printf '%s\n' '2.0.56' "${q2_version}" | sort -V | head -n 1)" = '2.0.56' ]; then
+		q2_has_api=true
+		inline_brand_warnings=0
+	fi
+
+	for fixture_expected in 'q2-no-brand.qmd:0' "q2-inline-brand.qmd:${inline_brand_warnings}"; do
 		fixture="${fixture_expected%%:*}"
 		expected="${fixture_expected##*:}"
 		if ! log="$(q2 render "${fixture}" --to html </dev/null 2>&1)"; then
@@ -46,6 +55,11 @@ if command -v q2 >/dev/null 2>&1; then
 			fail=1
 		fi
 	done
+	# A `brand` key without light and dark gives its colour when q2 has the brand API.
+	if "${q2_has_api}" && ! grep -q -- 'color: #123456' q2-inline-brand.html; then
+		echo "FAIL: q2-inline-brand.qmd under q2 has no brand colour." >&2
+		fail=1
+	fi
 	# q2 ignores a `_brand.yml` that no `brand` key names, so it logs no brand warning.
 	rsync -a --delete ../_extensions/ q2-project-brand/_extensions/
 	if ! log="$(cd q2-project-brand && q2 render --to html </dev/null 2>&1)"; then
@@ -59,11 +73,16 @@ if command -v q2 >/dev/null 2>&1; then
 		fail=1
 	fi
 	if [ "${fail}" -eq 0 ]; then
-		echo "OK: the brand warning under q2 is logged once for a document with a brand key only."
+		echo "OK: the brand warning under q2 is logged only for a brand that cannot be read."
 	fi
 
 	# q2 builds a PDF with LuaLaTeX unless the document sets another engine.
-	for fixture_expected in 'q2-no-brand:highLight' 'q2-pdflatex:colorbox'; do
+	# Without the PDF engine API, LaTeX output keeps the text unstyled and says so.
+	latex_fixtures=('q2-no-brand:\highLight' 'q2-pdflatex:\colorbox')
+	if ! "${q2_has_api}"; then
+		latex_fixtures=('q2-no-brand:yellow background' 'q2-pdflatex:yellow background')
+	fi
+	for fixture_expected in "${latex_fixtures[@]}"; do
 		fixture="${fixture_expected%%:*}"
 		expected="${fixture_expected##*:}"
 		if ! log="$(q2 render "${fixture}.qmd" --to latex </dev/null 2>&1)"; then
@@ -72,17 +91,21 @@ if command -v q2 >/dev/null 2>&1; then
 			fail=1
 			continue
 		fi
-		if ! grep -q -- "\\${expected}" "${fixture}.tex"; then
-			echo "FAIL: ${fixture}.tex under q2 has no '\\${expected}'." >&2
+		if ! "${q2_has_api}" && ! grep -q 'LaTeX highlighting is not applied' <<<"${log}"; then
+			echo "FAIL: ${fixture}.qmd under q2 does not say that LaTeX highlighting is off." >&2
+			fail=1
+		fi
+		if ! grep -qF -- "${expected}" "${fixture}.tex"; then
+			printf "FAIL: %s.tex under q2 has no '%s'.\n" "${fixture}" "${expected}" >&2
 			fail=1
 		fi
 	done
-	if ! grep -qF -- '\usepackage{luacolor, lua-ul}' q2-no-brand.tex; then
+	if "${q2_has_api}" && ! grep -qF -- '\usepackage{luacolor, lua-ul}' q2-no-brand.tex; then
 		echo "FAIL: q2-no-brand.tex under q2 does not load lua-ul." >&2
 		fail=1
 	fi
 	if [ "${fail}" -eq 0 ]; then
-		echo "OK: LaTeX under q2 uses the commands of the PDF engine."
+		echo "OK: LaTeX under q2 ${q2_version} gives the expected output."
 	fi
 else
 	echo "SKIP: q2 is not on PATH, so the Quarto 2 checks did not run."
