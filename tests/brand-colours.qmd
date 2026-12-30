@@ -1,0 +1,23 @@
+---
+title: "brand colours"
+format:
+  html:
+    theme:
+      light: flatly
+      dark: darkly
+brand:
+  light:
+    color:
+      palette:
+        lagoon: "#008080"
+      primary: "#123456"
+  dark:
+    color:
+      palette:
+        lagoon: "#00ffff"
+      primary: "#abcdef"
+filters:
+  - highlight-text
+---
+
+[hex text]{fg="#00ff00"}, [palette name]{fg="lagoon"}, and [brand role]{fg="primary"}.

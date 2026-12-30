@@ -49,7 +49,7 @@ local checker = check.new(schema, EXTENSION_NAME)
 --- @type boolean
 local deprecation_warning_shown = false
 
---- The brand API of this Quarto, or nil when it exposes none (Quarto 2).
+--- The brand API of this Quarto, or nil when it exposes none (Quarto 2 before 2.0.56).
 --- @type table|nil
 local brand_api, brand_reason = engine.brand()
 
@@ -157,7 +157,7 @@ local function get_brand_colour(theme, colour, attribute)
   end
 
   if brand_api ~= nil then
-    local brand_colour = require('modules/brand/brand').get_color(theme, brand_colour_key)
+    local brand_colour = brand_api.get_color(theme, brand_colour_key)
     if brand_colour ~= nil then
       return brand_colour
     end
