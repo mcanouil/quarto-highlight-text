@@ -8,3 +8,4 @@ project:
     - q2-inline-brand.qmd
     - q2-pdflatex.qmd
     - brand-colours.qmd
+    - pptx-escape.qmd
