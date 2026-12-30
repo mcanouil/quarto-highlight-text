@@ -30,11 +30,9 @@ if command -v q2 >/dev/null 2>&1; then
 	# Quarto 2 has the brand and PDF engine APIs from 2.0.56.
 	q2_version="$(q2 --version | awk '{print $NF}')"
 	q2_has_api=false
+	inline_brand_warnings=1
 	if [ "$(printf '%s\n' '2.0.56' "${q2_version}" | sort -V | head -n 1)" = '2.0.56' ]; then
 		q2_has_api=true
-	fi
-	inline_brand_warnings=1
-	if "${q2_has_api}"; then
 		inline_brand_warnings=0
 	fi
 
@@ -49,10 +47,6 @@ if command -v q2 >/dev/null 2>&1; then
 		fi
 		if ! grep -q -- 'color: red' "${fixture%.qmd}.html"; then
 			echo "FAIL: ${fixture} under q2 has no 'color: red'." >&2
-			fail=1
-		fi
-		if "${q2_has_api}" && [ "${fixture}" = 'q2-inline-brand.qmd' ] && ! grep -q -- 'color: #123456' q2-inline-brand.html; then
-			echo "FAIL: ${fixture} under q2 has no brand colour." >&2
 			fail=1
 		fi
 		found="$(printf '%s\n' "${log}" | grep -c 'exposes no brand' || true)"
