@@ -55,6 +55,11 @@ if command -v q2 >/dev/null 2>&1; then
 			fail=1
 		fi
 	done
+	# A `brand` key without light and dark gives its colour when q2 has the brand API.
+	if "${q2_has_api}" && ! grep -q -- 'color: #123456' q2-inline-brand.html; then
+		echo "FAIL: q2-inline-brand.qmd under q2 has no brand colour." >&2
+		fail=1
+	fi
 	# q2 ignores a `_brand.yml` that no `brand` key names, so it logs no brand warning.
 	rsync -a --delete ../_extensions/ q2-project-brand/_extensions/
 	if ! log="$(cd q2-project-brand && q2 render --to html </dev/null 2>&1)"; then
