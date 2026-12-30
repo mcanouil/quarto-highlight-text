@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- fix: Keep PowerPoint slides valid when coloured text holds `&` or `<`.
+- fix: Keep PowerPoint slides valid when coloured text holds `&` or `<`. (#119)
 
 ## 3.1.3 (2026-12-30)
 
