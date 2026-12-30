@@ -1,0 +1,20 @@
+---
+title: PowerPoint escaping
+format: pptx
+filters:
+  - highlight-text
+---
+
+## Inline
+
+[1 < 2 > 0 & \"straight\" \'apostrophe\' “curly” \&amp; café]{colour="#ff0000" bg-colour="#ffff00"}
+
+## Block
+
+::: {colour="#0000ff"}
+1 < 2 > 0 & \"straight\" \'apostrophe\' “curly” \&amp; café
+:::
+
+## Control
+
+1 < 2 > 0 & \"straight\" \'apostrophe\' “curly” \&amp; café

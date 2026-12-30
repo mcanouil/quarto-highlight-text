@@ -12,6 +12,7 @@ local colour_utils = require(quarto.utils.resolve_path('_vendor/quarto-lua-modul
 local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
 local check = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/schema-check.lua'):gsub('%.lua$', ''))
 local engine = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/engine.lua'):gsub('%.lua$', ''))
+local string_utils = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
 
 --- Every attribute the filter reads, with the spellings it accepts.
 ---
@@ -806,6 +807,24 @@ local function warn_pptx_border_discarded(scope)
   pptx_border_warning_shown = true
 end
 
+--- Build a PowerPoint text run that shows the text of the inlines in the given colours.
+--- @param inlines table The inlines that hold the text
+--- @param colour_hex string|nil The text colour, as a hex value without `#`
+--- @param bg_hex string|nil The background colour, as a hex value without `#`
+--- @return table Raw inline containing OpenXML markup for PowerPoint
+local function pptx_run(inlines, colour_hex, bg_hex)
+  local spec = '<a:r><a:rPr dirty="0">'
+  if colour_hex ~= nil then
+    spec = spec .. '<a:solidFill><a:srgbClr val="' .. colour_hex .. '" /></a:solidFill>'
+  end
+  if bg_hex ~= nil then
+    spec = spec .. '<a:highlight><a:srgbClr val="' .. bg_hex .. '" /></a:highlight>'
+  end
+
+  local text = string_utils.escape_html(pandoc.utils.stringify(inlines))
+  return pandoc.RawInline('openxml', spec .. '</a:rPr><a:t>' .. text .. '</a:t></a:r>')
+end
+
 --- Applies text and background colour styling for PowerPoint presentations.
 --- @param span table The span element to modify
 --- @param colour string|nil The text colour to apply
@@ -819,21 +838,7 @@ local function highlight_openxml_pptx(span, colour, bg_colour, border_colour)
     warn_pptx_border_discarded('inline')
   end
 
-  local spec = '<a:r><a:rPr dirty="0">'
-  if colour_hex ~= nil then
-    spec = spec .. '<a:solidFill><a:srgbClr val="' .. colour_hex .. '" /></a:solidFill>'
-  end
-  if bg_hex ~= nil then
-    spec = spec .. '<a:highlight><a:srgbClr val="' .. bg_hex .. '" /></a:highlight>'
-  end
-  spec = spec .. '</a:rPr><a:t>'
-
-  local span_content_string = ''
-  for _, inline in ipairs(span.content) do
-    span_content_string = span_content_string .. pandoc.utils.stringify(inline)
-  end
-
-  return pandoc.RawInline('openxml', spec .. span_content_string .. '</a:t></a:r>')
+  return pptx_run(span.content, colour_hex, bg_hex)
 end
 
 --- Applies text and background colour styling for PowerPoint presentations (block level).
@@ -852,21 +857,7 @@ local function highlight_openxml_pptx_block(div, colour, bg_colour, border_colou
   for idx = 1, #div.content do
     if div.content[idx].t == 'Para' or div.content[idx].t == 'Plain' then
       local para = div.content[idx]
-      local para_content_string = ''
-      for _, inline in ipairs(para.content) do
-        para_content_string = para_content_string .. pandoc.utils.stringify(inline)
-      end
-
-      local spec = '<a:r><a:rPr dirty="0">'
-      if colour_hex ~= nil then
-        spec = spec .. '<a:solidFill><a:srgbClr val="' .. colour_hex .. '" /></a:solidFill>'
-      end
-      if bg_hex ~= nil then
-        spec = spec .. '<a:highlight><a:srgbClr val="' .. bg_hex .. '" /></a:highlight>'
-      end
-      spec = spec .. '</a:rPr><a:t>'
-
-      para.content = { pandoc.RawInline('openxml', spec .. para_content_string .. '</a:t></a:r>') }
+      para.content = { pptx_run(para.content, colour_hex, bg_hex) }
     end
   end
 
