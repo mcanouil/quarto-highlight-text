@@ -5,7 +5,7 @@
 ## Installation
 
 ```bash
-quarto add mcanouil/quarto-highlight-text@3.1.3
+quarto add mcanouil/quarto-highlight-text@3.1.4
 ```
 
 This will install the extension under the `_extensions` subdirectory.
