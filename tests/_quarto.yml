@@ -9,3 +9,4 @@ project:
     - q2-pdflatex.qmd
     - brand-colours.qmd
     - pptx-escape.qmd
+    - docx-runs.qmd

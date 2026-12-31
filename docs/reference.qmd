@@ -151,7 +151,7 @@ Every other format takes the light value, or the dark one when there is no light
 | Opacity | Yes | No | Yes | No | No |
 | Gradient | Yes | No | Yes | No | No |
 | `var()` colours | Yes | No | No | No | No |
-| Links inside highlights | Yes | Yes | Yes | No | No |
+| Links inside highlights | Yes | Yes | Yes | Yes | No |
 
 : What each format supports. {.striped .hover tbl-colwidths="[28,15,14,10,10,23]"}
 
@@ -175,7 +175,11 @@ LuaLaTeX is Quarto's default PDF engine.
 
 ## Limitations
 
-- Word drops links inside highlighted text, rendering them in the default style.
+- A block with a background or a border is a one-cell table in Word, which a screen reader announces as a table.
+- In a coloured Word block, only paragraphs take the text colour, so lists and tables keep their own.
+- Word does not colour equations, footnote markers, or images inside a highlight.
+- Word shows inline code inside a highlight without syntax highlighting.
+- Word leaves highlighted words out of the title in the document properties, although the page shows them.
 - PowerPoint flattens a highlight to plain characters, so a link, emphasis, or inline code inside one keeps its text and loses its formatting.
 - PowerPoint has no border support.
 - Opacity and gradients reach HTML and Typst only.

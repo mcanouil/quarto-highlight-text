@@ -1,0 +1,12 @@
+---
+title: Word box in a table cell
+format: docx
+filters:
+  - highlight-text
+---
+
++---------------------------+-------+
+| ::: {bg-colour="#ffff00"} | other |
+| boxed in a cell.          |       |
+| :::                       |       |
++---------------------------+-------+
