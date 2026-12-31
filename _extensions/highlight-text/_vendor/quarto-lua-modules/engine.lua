@@ -368,8 +368,40 @@ end
 -- DOCUMENT AND WRITER VALUES
 -- ============================================================================
 
+--- Tell whether a path is a directory.
+--- @param path string The path to test
+--- @return boolean is_dir
+local function is_directory(path)
+  return (pcall(pandoc.system.list_directory, path))
+end
+
+--- Find the directory of the document in the resource path of Pandoc.
+--- For each format that Pandoc writes, such as Typst and Word, Quarto 2 runs
+--- the filters after `quarto` inside Pandoc. There, `quarto.doc.input_file` is
+--- the project directory, or the working directory for a single file.
+--- Quarto 2 puts the directory of the document last in the resource path, and
+--- Pandoc adds `.` after it. Pandoc splits the path at each separator, also at
+--- one in the name of a directory, so the last parts are joined again.
+--- Engine status: undecided (q2).
+--- Reason: q2 does not set the `quarto-source` parameter, which `quarto.doc.input_file` comes from inside Pandoc.
+--- Upstream: not filed
+--- Remove when: q2 sets `quarto-source` for the filters inside Pandoc.
+--- @return string|nil dir The directory, or nil when the list does not hold it
+local function resource_path_dir()
+  local paths = PANDOC_STATE and PANDOC_STATE.resource_path or {}
+  for first = 1, #paths - 1 do
+    local dir = table.concat(paths, pandoc.path.search_path_separator, first, #paths - 1)
+    if is_directory(dir) then
+      return dir
+    end
+  end
+  return nil
+end
+
 --- Get the directory of the document being rendered.
 --- `quarto.doc.input_file` gives it on both engines, so it is read first.
+--- When it is a directory, it is not the document, and the resource path of
+--- Pandoc gives the directory instead.
 --- `QUARTO_DOCUMENT_PATH` is only a fallback: Quarto 1 does not set it again
 --- for a page that it takes from the freeze cache, so it can name the
 --- directory of the page rendered before.
@@ -377,18 +409,27 @@ end
 --- Reason: q2 sets `QUARTO_DOCUMENT_PATH` for code cells only (q2#1131), so a filter reads `quarto.doc.input_file`.
 --- Upstream: not filed
 --- Remove when: q2 sets `QUARTO_DOCUMENT_PATH` for filters.
---- @return string|nil dir The directory, or nil when neither route gives one
---- @usage local dir = engine.document_dir()
+--- @return string|nil dir The directory, or nil when no route gives one
+--- @return string|nil reason 'this Quarto does not name the document in a filter after quarto' when
+---   `quarto.doc.input_file` is a directory and the resource path does not hold the document
+--- @usage local dir, reason = engine.document_dir()
 function M.document_dir()
   local input = quarto and quarto.doc and quarto.doc.input_file
   if not str.is_empty(input) then
-    return pandoc.path.directory(input)
+    if not is_directory(input) then
+      return pandoc.path.directory(input), nil
+    end
+    local dir = resource_path_dir()
+    if dir == nil then
+      return nil, 'this Quarto does not name the document in a filter after quarto'
+    end
+    return dir, nil
   end
   local dir = os.getenv('QUARTO_DOCUMENT_PATH')
   if str.is_empty(dir) then
-    return nil
+    return nil, nil
   end
-  return dir
+  return dir, nil
 end
 
 --- Get the Reveal.js slide level.
@@ -461,7 +502,7 @@ local function path_exists(path)
     handle:close()
     return true
   end
-  return (pcall(pandoc.system.list_directory, path))
+  return is_directory(path)
 end
 
 --- Parse Markdown into blocks.
@@ -575,11 +616,11 @@ function M.add_html_dependency(dep)
   quarto.doc.add_html_dependency(dep)
 end
 
---- Get the brand API of Quarto 1.
---- Engine status: undecided (q2).
---- Reason: q2 has no `quarto.brand` in a filter before `quarto`, nor in HTML. An early plan of its Lua API lists the table for later.
---- Upstream: not filed
---- Remove when: q2 gives `quarto.brand` to every filter.
+--- Get the brand API of Quarto.
+--- Engine status: workaround (q2).
+--- Reason: before 2.0.56, q2 has no `quarto.brand` in a filter before `quarto`, nor in HTML.
+--- Upstream: https://github.com/quarto-dev/q2/issues/1737
+--- Remove when: the modules no longer support a q2 older than 2.0.56.
 --- @return table|nil brand `quarto.brand`, or nil when this Quarto has none
 --- @return string|nil reason 'this Quarto exposes no brand to Lua' when there is no brand API
 --- @usage local brand, reason = engine.brand()

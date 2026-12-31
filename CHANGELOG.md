@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: A wrong option no longer makes Quarto 2 end with an error. Both versions of Quarto now show a warning and write the page.
+
 ## 3.1.5 (2026-12-31)
 
 - fix: Write valid text runs for coloured text in Word, and keep the formatting and links inside it. (#122)
