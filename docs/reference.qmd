@@ -175,6 +175,8 @@ LuaLaTeX is Quarto's default PDF engine.
 
 ## Limitations
 
+- A block with a background or a border is a one-cell table in Word, which a screen reader announces as a table.
+- In a coloured Word block, only paragraphs take the text colour, so lists and tables keep their own.
 - Word does not colour equations, footnote markers, or images inside a highlight.
 - Word shows inline code inside a highlight without syntax highlighting.
 - Word leaves highlighted words out of the title in the document properties, although the page shows them.

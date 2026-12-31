@@ -22,3 +22,49 @@ next 1 < 2 & \&amp; ]{.control}
 ::: {colour="#0000ff"}
 block **bold** [link](https://quarto.org) 1 < 2 & [inner]{colour="#00ff00"}
 :::
+
+::: {bg-colour="#ffff00" border-colour="#ff0000"}
+boxed with a [link](https://quarto.org) and *emphasis*.
+:::
+
+::: {bg-colour="#ffff00" border-colour="#ff0000" border-style="dashed"}
+- listed item
+
+| a | b |
+|---|---|
+| tabled | 2 |
+:::
+
+:::: {bg-colour="#ffff00"}
+around the nested box.
+
+::: {border-colour="#0000ff" border-style="double"}
+nested box.
+:::
+::::
+
+::: {bg-colour="#ffff00"}
+first of two.
+:::
+
+::: {border-colour="#ff0000" border-style="dotted"}
+second of two.
+:::
+
+- an item
+
+  ::: {bg-colour="#ffff00"}
+  boxed in an item.
+  :::
+
+| before | box |
+|--------|-----|
+| 1      | 2   |
+
+::: {bg-colour="#ffff00"}
+boxed after a table.
+:::
+
+::: {colour="#ff0000"}
+only coloured.
+:::

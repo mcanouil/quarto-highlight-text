@@ -825,6 +825,52 @@ local function docx_runs(inlines, properties)
   return result
 end
 
+--- A paragraph of 1pt, without which Word joins a box to a table next to it.
+local DOCX_BOX_SPACER = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>' ..
+    '<w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>'
+
+--- Name the Word line style of a border style.
+--- @param border_style string|nil The border style
+--- @return string The value for the `w:val` attribute of a border
+local function docx_line_style(border_style)
+  if border_style == 'dashed' or border_style == 'dotted' or border_style == 'double' then
+    return border_style
+  end
+  return 'single'
+end
+
+--- Put blocks in a table of one cell, which carries the background and the border.
+--- @param blocks table The blocks to wrap (mutated in place)
+--- @param bg_hex string|nil The background colour, as a hex value without `#`
+--- @param border_hex string|nil The border colour, as a hex value without `#`
+--- @param border_style string|nil The border style
+local function docx_box(blocks, bg_hex, border_hex, border_style)
+  local open = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>'
+  if border_hex ~= nil then
+    local line = ' w:val="' .. docx_line_style(border_style) .. '" w:sz="4" w:space="0" w:color="' .. border_hex .. '"/>'
+    open = open .. '<w:tblBorders><w:top' .. line .. '<w:left' .. line ..
+        '<w:bottom' .. line .. '<w:right' .. line .. '</w:tblBorders>'
+  end
+  open = open .. '<w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="7920"/></w:tblGrid>' ..
+      '<w:tr><w:tc><w:tcPr><w:tcW w:w="5000" w:type="pct"/>'
+  if bg_hex ~= nil then
+    open = open .. '<w:shd w:val="clear" w:color="auto" w:fill="' .. bg_hex .. '"/>'
+  end
+  open = open .. '</w:tcPr>'
+
+  local last = blocks[#blocks]
+  local ends_in_paragraph = last ~= nil and
+      (last.t == 'Para' or last.t == 'Plain' or (last.t == 'RawBlock' and last.text == DOCX_BOX_SPACER))
+
+  blocks:insert(1, pandoc.RawBlock('openxml', DOCX_BOX_SPACER))
+  blocks:insert(2, pandoc.RawBlock('openxml', open))
+  if not ends_in_paragraph then
+    blocks:insert(pandoc.RawBlock('openxml', '<w:p/>'))
+  end
+  blocks:insert(pandoc.RawBlock('openxml', '</w:tc></w:tr></w:tbl>'))
+  blocks:insert(pandoc.RawBlock('openxml', DOCX_BOX_SPACER))
+end
+
 --- Applies text and background colour styling for Word documents.
 --- @param span table The span element to modify
 --- @param colour string|nil The text colour to apply
@@ -843,15 +889,7 @@ local function highlight_openxml_docx(span, colour, bg_colour, border_colour, bo
     properties.color = ' w:val="' .. colour_hex .. '"'
   end
   if border_hex ~= nil then
-    local word_style = 'single'
-    if border_style == 'dashed' then
-      word_style = 'dashed'
-    elseif border_style == 'dotted' then
-      word_style = 'dotted'
-    elseif border_style == 'double' then
-      word_style = 'double'
-    end
-    properties.bdr = ' w:val="' .. word_style .. '" w:sz="4" w:space="0" w:color="' .. border_hex .. '"'
+    properties.bdr = ' w:val="' .. docx_line_style(border_style) .. '" w:sz="4" w:space="0" w:color="' .. border_hex .. '"'
   end
 
   if next(properties) == nil then
@@ -871,39 +909,16 @@ end
 local function highlight_openxml_docx_block(div, colour, bg_colour, border_colour, border_style)
   local colour_hex, bg_hex, border_hex = resolve_hex_triplet(colour, bg_colour, border_colour, 'Word')
 
-  local spec = '<w:pPr>'
-  if bg_hex ~= nil then
-    spec = spec .. '<w:shd w:val="clear" w:fill="' .. bg_hex .. '"/>'
-  end
-  if border_hex ~= nil then
-    local word_style = 'single'
-    if border_style == 'dashed' then
-      word_style = 'dashed'
-    elseif border_style == 'dotted' then
-      word_style = 'dotted'
-    elseif border_style == 'double' then
-      word_style = 'double'
-    end
-    local border_spec = '<w:pBdr><w:top w:val="' ..
-        word_style .. '" w:sz="4" w:space="1" w:color="' .. border_hex .. '"/>' ..
-        '<w:left w:val="' .. word_style .. '" w:sz="4" w:space="1" w:color="' .. border_hex .. '"/>' ..
-        '<w:bottom w:val="' ..
-        word_style .. '" w:sz="4" w:space="1" w:color="' .. border_hex .. '"/>' ..
-        '<w:right w:val="' ..
-        word_style .. '" w:sz="4" w:space="1" w:color="' .. border_hex .. '"/></w:pBdr>'
-    spec = spec .. border_spec
-  end
-  spec = spec .. '</w:pPr>'
-
-  table.insert(div.content, 1, pandoc.RawBlock('openxml', spec))
-
   if colour_hex ~= nil then
-    for idx = 2, #div.content do
-      if div.content[idx].t == 'Para' or div.content[idx].t == 'Plain' then
-        local para = div.content[idx]
-        para.content = docx_runs(para.content, { color = ' w:val="' .. colour_hex .. '"' })
+    for _, block in ipairs(div.content) do
+      if block.t == 'Para' or block.t == 'Plain' then
+        block.content = docx_runs(block.content, { color = ' w:val="' .. colour_hex .. '"' })
       end
     end
+  end
+
+  if bg_hex ~= nil or border_hex ~= nil then
+    docx_box(div.content, bg_hex, border_hex, border_style)
   end
 
   return div.content
