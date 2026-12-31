@@ -1,0 +1,18 @@
+---
+title: "order fixture"
+format:
+  html:
+    theme:
+      light: flatly
+      dark: darkly
+filters:
+  - highlight-text
+---
+
+Inline [marker]{colour="red" bg-colour="yellow" data-alpha="1" data-beta="2" data-gamma="3"} text.
+
+A second [marker]{colour="green"} and a third [marker]{bg-colour="black"} one.
+
+::: {colour="blue" bg-colour="#eeeeee" data-alpha="1" data-beta="2" data-gamma="3"}
+Block marker.
+:::

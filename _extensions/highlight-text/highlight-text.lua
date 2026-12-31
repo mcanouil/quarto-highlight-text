@@ -438,15 +438,14 @@ end
 --- @return table The styled element
 local function apply_html_styling(element, settings, is_block, constructor)
   local result = {}
-  local theme_keys = {}
-
-  for key, _ in pairs(settings) do
-    table.insert(theme_keys, key)
-  end
 
   local padding = is_block and '0.5rem' or '0 0.2rem 0 0.2rem'
 
-  for _, theme in ipairs(theme_keys) do
+  -- A fixed order: `pairs` over the settings would change it between renders.
+  for _, theme in ipairs({ 'light', 'dark' }) do
+    if settings[theme] == nil then
+      goto continue
+    end
     local themed_element = constructor(element.content)
     local colour = settings[theme].colour
     local bg_colour = settings[theme].bg_colour
@@ -492,12 +491,14 @@ local function apply_html_styling(element, settings, is_block, constructor)
     end
 
     table.insert(result, themed_element)
+    ::continue::
   end
 
+  -- A list of pairs keeps the source order, which a map would lose.
   local carried = {}
   for key, value in pairs(element.attributes) do
     if key ~= 'style' then
-      carried[key] = value
+      table.insert(carried, { key, value })
     end
   end
 
@@ -505,8 +506,8 @@ local function apply_html_styling(element, settings, is_block, constructor)
     local styled = result[1]
     styled.identifier = element.identifier
     styled.classes = element.classes .. styled.classes
-    for key, value in pairs(carried) do
-      styled.attributes[key] = value
+    for _, attribute in ipairs(carried) do
+      styled.attributes[attribute[1]] = attribute[2]
     end
     return styled
   end
