@@ -708,6 +708,123 @@ local function highlight_latex_block(div, colour, bg_colour, border_colour, bord
   return div.content
 end
 
+--- Word run properties, in the order that the OOXML schema (`CT_RPr`) requires.
+local DOCX_RUN_PROPERTIES = {
+  'rStyle', 'b', 'bCs', 'i', 'iCs', 'smallCaps', 'strike', 'color', 'highlight', 'u', 'bdr', 'shd', 'vertAlign', 'rtl',
+}
+
+--- The run properties that each Pandoc formatting element adds.
+local DOCX_FORMATTING = {
+  Emph = { i = '', iCs = '' },
+  Strong = { b = '', bCs = '' },
+  Strikeout = { strike = '' },
+  Underline = { u = ' w:val="single"' },
+  SmallCaps = { smallCaps = '' },
+  Superscript = { vertAlign = ' w:val="superscript"' },
+  Subscript = { vertAlign = ' w:val="subscript"' },
+}
+
+--- The runs written so far, keyed by their markup, so that an enclosing
+--- highlight can add its own properties to them.
+--- @type table<string, {properties: table<string, string>, content: string, text: string}>
+local docx_runs_written = {}
+
+--- Add the run properties that are not set yet.
+--- @param inner table<string, string> The properties that win
+--- @param outer table<string, string> The properties that fill the gaps
+--- @return table<string, string> properties The merged properties
+local function merge_properties(inner, outer)
+  local merged = {}
+  for name, attributes in pairs(outer) do
+    merged[name] = attributes
+  end
+  for name, attributes in pairs(inner) do
+    merged[name] = attributes
+  end
+  return merged
+end
+
+--- Build a Word text run.
+--- @param properties table<string, string> The attributes of each run property, keyed by name
+--- @param content string The markup of the run content
+--- @param text string The plain text that the run shows
+--- @return table Raw inline containing OpenXML markup for Word
+local function docx_run(properties, content, text)
+  local spec = '<w:r><w:rPr>'
+  for _, name in ipairs(DOCX_RUN_PROPERTIES) do
+    if properties[name] ~= nil then
+      spec = spec .. '<w:' .. name .. properties[name] .. '/>'
+    end
+  end
+  spec = spec .. '</w:rPr>' .. content .. '</w:r>'
+  docx_runs_written[spec] = { properties = properties, content = content, text = text }
+  return pandoc.RawInline('openxml', spec)
+end
+
+--- Build a Word text run that keeps the spaces of its text.
+--- @param properties table<string, string> The run properties
+--- @param text string The text to show
+--- @return table Raw inline containing OpenXML markup for Word
+local function docx_text_run(properties, text)
+  return docx_run(properties, '<w:t xml:space="preserve">' .. string_utils.escape_html(text) .. '</w:t>', text)
+end
+
+--- Turn the text of the inlines into Word runs that carry the given properties.
+---
+--- Pandoc writes a complete run for each element, so properties cannot be added
+--- around its output. Links and spans stay, with runs inside them. Images, maths
+--- and notes stay as they are.
+--- @param inlines table The inlines to convert
+--- @param properties table<string, string> The run properties to apply
+--- @return table The converted inlines
+local function docx_runs(inlines, properties)
+  local result = pandoc.List()
+  for _, inline in ipairs(inlines) do
+    local kind = inline.t
+    if kind == 'Str' then
+      result:insert(docx_text_run(properties, inline.text))
+    elseif kind == 'Space' or kind == 'SoftBreak' then
+      result:insert(docx_text_run(properties, ' '))
+    elseif kind == 'LineBreak' then
+      result:insert(docx_run(properties, '<w:br/>', ' '))
+    elseif kind == 'Code' then
+      local code_properties = merge_properties({ rStyle = ' w:val="VerbatimChar"' }, properties)
+      result:insert(docx_text_run(code_properties, inline.text))
+    elseif DOCX_FORMATTING[kind] ~= nil then
+      result:extend(docx_runs(inline.content, merge_properties(DOCX_FORMATTING[kind], properties)))
+    elseif kind == 'Quoted' then
+      local single = inline.quotetype == 'SingleQuote'
+      result:insert(docx_text_run(properties, single and '\u{2018}' or '\u{201C}'))
+      result:extend(docx_runs(inline.content, properties))
+      result:insert(docx_text_run(properties, single and '\u{2019}' or '\u{201D}'))
+    elseif kind == 'Link' or kind == 'Span' or kind == 'Cite' then
+      local own = {}
+      if kind == 'Link' then
+        own.rStyle = ' w:val="Hyperlink"'
+      elseif kind == 'Span' then
+        local style = inline.attributes['custom-style']
+        if style ~= nil then
+          own.rStyle = ' w:val="' .. string_utils.escape_html((style:gsub('%s', ''))) .. '"'
+        end
+        if inline.classes:includes('mark') then
+          own.highlight = ' w:val="yellow"'
+        end
+        if inline.attributes['dir'] == 'rtl' then
+          own.rtl = ''
+        end
+      end
+      inline.content = docx_runs(inline.content, merge_properties(own, properties))
+      result:insert(inline)
+    elseif kind == 'RawInline' and docx_runs_written[inline.text] ~= nil then
+      local run = docx_runs_written[inline.text]
+      result:insert(docx_run(merge_properties(run.properties, properties), run.content, run.text))
+    else
+      result:insert(inline)
+    end
+  end
+  return result
+end
+
 --- Applies text and background colour styling for Word documents.
 --- @param span table The span element to modify
 --- @param colour string|nil The text colour to apply
@@ -718,12 +835,12 @@ end
 local function highlight_openxml_docx(span, colour, bg_colour, border_colour, border_style)
   local colour_hex, bg_hex, border_hex = resolve_hex_triplet(colour, bg_colour, border_colour, 'Word')
 
-  local spec = '<w:r><w:rPr>'
+  local properties = {}
   if bg_hex ~= nil then
-    spec = spec .. '<w:shd w:val="clear" w:fill="' .. bg_hex .. '"/>'
+    properties.shd = ' w:val="clear" w:fill="' .. bg_hex .. '"'
   end
   if colour_hex ~= nil then
-    spec = spec .. '<w:color w:val="' .. colour_hex .. '"/>'
+    properties.color = ' w:val="' .. colour_hex .. '"'
   end
   if border_hex ~= nil then
     local word_style = 'single'
@@ -734,15 +851,14 @@ local function highlight_openxml_docx(span, colour, bg_colour, border_colour, bo
     elseif border_style == 'double' then
       word_style = 'double'
     end
-    spec = spec ..
-        '<w:bdr w:val="' .. word_style .. '" w:sz="4" w:space="0" w:color="' .. border_hex .. '"/>'
+    properties.bdr = ' w:val="' .. word_style .. '" w:sz="4" w:space="0" w:color="' .. border_hex .. '"'
   end
-  spec = spec .. '</w:rPr><w:t>'
 
-  table.insert(span.content, 1, pandoc.RawInline('openxml', spec))
-  table.insert(span.content, pandoc.RawInline('openxml', '</w:t></w:r>'))
+  if next(properties) == nil then
+    return span.content
+  end
 
-  return span.content
+  return docx_runs(span.content, properties)
 end
 
 --- Applies text and background colour styling for Word documents (block level).
@@ -785,9 +901,7 @@ local function highlight_openxml_docx_block(div, colour, bg_colour, border_colou
     for idx = 2, #div.content do
       if div.content[idx].t == 'Para' or div.content[idx].t == 'Plain' then
         local para = div.content[idx]
-        local colour_spec = '<w:r><w:rPr><w:color w:val="' .. colour_hex .. '"/></w:rPr><w:t>'
-        table.insert(para.content, 1, pandoc.RawInline('openxml', colour_spec))
-        table.insert(para.content, pandoc.RawInline('openxml', '</w:t></w:r>'))
+        para.content = docx_runs(para.content, { color = ' w:val="' .. colour_hex .. '"' })
       end
     end
   end
@@ -1254,6 +1368,22 @@ local function highlight_block(div)
   end
 end
 
+--- Turns the Word runs in the description of an image back into text, because
+--- Pandoc drops raw inlines from the alternative text that it writes.
+--- @param image table The image element
+--- @return table The image with a description in plain text
+local function restore_image_description(image)
+  image.caption = image.caption:walk({
+    RawInline = function(raw)
+      local run = docx_runs_written[raw.text]
+      if run ~= nil then
+        return pandoc.Str(run.text)
+      end
+    end,
+  })
+  return image
+end
+
 --- Wraps a filter function so the element's identifier survives the rewrite.
 ---
 --- The format writers rebuild the element from its content, which drops the
@@ -1278,4 +1408,5 @@ return check.guard(checker, {
   { Meta = load_styles },
   { Span = keep_identifier(highlight, pandoc.Span) },
   { Div = keep_identifier(highlight_block, pandoc.Div) },
+  { Image = restore_image_description },
 })
