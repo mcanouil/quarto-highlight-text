@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 3.1.5 (2026-12-31)
+
 - fix: Write valid text runs for coloured text in Word, and keep the formatting and links inside it. (#122)
 - fix: Show the background and border of a coloured block in Word, as a table with one cell. (#122)
 
