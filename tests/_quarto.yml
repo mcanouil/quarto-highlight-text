@@ -4,6 +4,7 @@ project:
     - _enabled-fixture.qmd
     - _disabled-fixture.qmd
     - _dark-fixture.qmd
+    - _order-fixture.qmd
     - q2-no-brand.qmd
     - q2-inline-brand.qmd
     - q2-pdflatex.qmd

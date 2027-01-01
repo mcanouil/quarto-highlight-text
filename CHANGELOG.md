@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix: A wrong option no longer makes Quarto 2 end with an error. Both versions of Quarto now show a warning and write the page. (#124)
+- fix: In HTML, the light copy of a highlight now always comes before the dark copy, and attributes keep their order. Before, both could change from one render to the next. (#125)
 
 ## 3.1.5 (2026-12-31)
 
